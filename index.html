@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CSV Search</title>
+  <style>
+    table, th, td {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Search CSV by Keyword</h2>
+
+  <!-- CSV file selector -->
+  <input type="file" id="csvFile" accept=".csv"><br><br>
+
+  <!-- Search input -->
+  <input type="text" id="keyword" placeholder="Enter keyword">
+  <button onclick="searchCSV()">Search</button>
+
+  <br><br>
+
+  <!-- Output table -->
+  <table id="resultTable"></table>
+
+  <script>
+    let csvData = [];
+
+    // Read CSV file
+    document.getElementById("csvFile").addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        const text = e.target.result;
+        csvData = text.split("\n").map(row => row.split(","));
+        alert("CSV Loaded Successfully!");
+      };
+
+      reader.readAsText(file);
+    });
+
+    function searchCSV() {
+      const keyword = document.getElementById("keyword").value.toLowerCase();
+      const table = document.getElementById("resultTable");
+      table.innerHTML = "";
+
+      if (!keyword) {
+        alert("Enter a keyword!");
+        return;
+      }
+
+      // Filter rows matching keyword
+      const matchedRows = csvData.filter(row =>
+        row.some(col => col.toLowerCase().includes(keyword))
+      );
+
+      if (matchedRows.length === 0) {
+        table.innerHTML = "<tr><td>No matching records found</td></tr>";
+        return;
+      }
+
+      // Display results
+      matchedRows.forEach(row => {
+        const tr = document.createElement("tr");
+        row.forEach(col => {
+          const td = document.createElement("td");
+          td.textContent = col;
+          tr.appendChild(td);
+        });
+        table.appendChild(tr);
+      });
+    }
+  </script>
+
+</body>
+</html>
